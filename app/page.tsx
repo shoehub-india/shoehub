@@ -74,7 +74,8 @@ const [shoePrice, setShoePrice] = useState("");
 const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers">("Running");
 const [shoeSizes, setShoeSizes] = useState("UK 7, UK 8, UK 9, UK 10");
 const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
-
+const [shoeBrand, setshoeBrand] = useState("");
+const [showUploadModal, setShowuploadmodal] = useState(false);
 const handleAddUploadedShoe = (e: React.FormEvent) => {
   e.preventDefault();
   if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
