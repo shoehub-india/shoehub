@@ -67,6 +67,35 @@ const SIZES = [7, 8, 9, 10];
   const [selectedSizes, setSelectedSizes] = useState<Record<number, number>>({});
 const [showCheckoutForm, setShowCheckoutForm] = useState(false);
 const [selectedProduct, setSelectedProduct] = useState<Shoe | null>(null);
+const [uploading, setUploading] = useState(false);
+const [photoUrl, setPhotoUrl] = useState("");
+
+const handlePhonePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  setUploading(true);
+  try {
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", "shoehub_unsigned");
+
+    const res = await fetch(
+      "https://api.cloudinary.com/v1_1/wdbekmgy/image/upload",
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const data = await res.json();
+    if (data.secure_url) {
+      setPhotoUrl(data.secure_url);
+    }
+  } finally {
+    setUploading(false);
+  }
+};
 const [customer, setCustomer] = useState({
   name: "",
   phone: "",
@@ -193,7 +222,26 @@ setCheckoutMessage(
             className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:border-neutral-500 focus:outline-none sm:w-64"
           />
         </div>
+<div className="mb-6 flex flex-wrap items-center gap-4">
+  <label className="inline-flex cursor-pointer items-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-black">
+    {uploading ? "Uploading..." : "Phone se Photo Upload"}
+    <input
+      type="file"
+      accept="image/*"
+      capture="environment"
+      onChange={handlePhonePhotoUpload}
+      className="hidden"
+    />
+  </label>
 
+  {photoUrl && (
+    <img
+      src={photoUrl}
+      alt="Uploaded shoe"
+      className="h-20 w-20 rounded-lg object-cover"
+    />
+  )}
+</div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredShoes.map((shoe) => (
             <article
