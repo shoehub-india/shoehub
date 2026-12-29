@@ -69,7 +69,32 @@ const [showCheckoutForm, setShowCheckoutForm] = useState(false);
 const [selectedProduct, setSelectedProduct] = useState<Shoe | null>(null);
 const [uploading, setUploading] = useState(false);
 const [photoUrl, setPhotoUrl] = useState("");
+const [shoeName, setShoeName] = useState("");
+const [shoePrice, setShoePrice] = useState("");
+const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers">("Running");
+const [shoeSizes, setShoeSizes] = useState("UK 7, UK 8, UK 9, UK 10");
+const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
 
+const handleAddUploadedShoe = (e: React.FormEvent) => {
+  e.preventDefault();
+  if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
+
+ const newShoe: Shoe = {
+  id: Date.now(),
+  name: shoeName.trim(),
+  price: Number(shoePrice),
+  category: shoeCategory,
+  image: photoUrl,
+  tag: "New",
+
+  
+  };
+
+  setUploadedShoes((prev) => [newShoe, ...prev]);
+  setShoeName("");
+  setShoePrice("");
+  setPhotoUrl("");
+};
 const handlePhonePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
   const file = e.target.files?.[0];
   if (!file) return;
