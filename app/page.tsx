@@ -224,7 +224,7 @@ setCheckoutMessage(
         </div>
 <div className="mb-6 flex flex-wrap items-center gap-4">
   <label className="inline-flex cursor-pointer items-center rounded-lg bg-white px-4 py-2 text-sm font-medium text-black">
-    {uploading ? "Uploading..." : "Phone se Photo Upload"}
+    {uploading ? "Uploading..." : "upload shoes photo"}
     <input
       type="file"
       accept="image/*"
