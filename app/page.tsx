@@ -137,7 +137,8 @@ const [customer, setCustomer] = useState({
   };
   const categories = ["All", "Running", "Sneakers", "Casual"];
 
-  const filteredShoes = SHOES.filter((shoe) => {
+ const allShoes = [...uploadedShoes, ...SHOES];
+  const filteredShoes = allShoes.filter((shoe) => {
     const matchesCategory =
       selectedCategory === "All" || shoe.category === selectedCategory;
     const matchesSearch = shoe.name
@@ -145,7 +146,6 @@ const [customer, setCustomer] = useState({
       .includes(search.trim().toLowerCase());
     return matchesCategory && matchesSearch;
   });
-
  const addToCart = (shoe: Shoe) => {
     const size = selectedSizes[shoe.id] ?? 8;
     setCheckoutMessage("");
