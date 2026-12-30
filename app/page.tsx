@@ -56,8 +56,10 @@ const SHOES: Shoe[] = [
     image: "/shoes/turbo-pace.jpg",
   },
 ];
-
 export default function HomePage() {
+  const [shoeBrand, setShoeBrand] = useState("");
+const [shoeSizes, setShoeSizes] = useState("UK 7, UK 8, UK 9, UK 10");
+const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -72,10 +74,9 @@ const [photoUrl, setPhotoUrl] = useState("");
 const [shoeName, setShoeName] = useState("");
 const [shoePrice, setShoePrice] = useState("");
 const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers">("Running");
-const [shoeSizes, setShoeSizes] = useState("UK 7, UK 8, UK 9, UK 10");
+
 const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
-const [shoeBrand, setshoeBrand] = useState("");
-const [showUploadModal, setShowuploadmodal] = useState(false);
+
 const handleAddUploadedShoe = (e: React.FormEvent) => {
   e.preventDefault();
   if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
@@ -117,6 +118,7 @@ const handlePhonePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) =>
     const data = await res.json();
     if (data.secure_url) {
       setPhotoUrl(data.secure_url);
+      setShowUploadModal (true);
     }
   } finally {
     setUploading(false);
@@ -267,6 +269,73 @@ setCheckoutMessage(
       className="h-20 w-20 rounded-lg object-cover"
     />
   )}
+  {photoUrl && (
+  <button
+    type="button"
+    onClick={() => setShowUploadModal(true)}
+    className="rounded bg-zinc-800 px-3 py-2 text-sm text-white"
+  >
+    Add shoe details
+  </button>
+)}
+  {showUploadModal && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <form
+      onSubmit={handleAddUploadedShoe}
+      className="w-full max-w-md rounded-xl bg-zinc-900 p-5 text-white space-y-3"
+    >
+      {photoUrl && (
+        <img
+          src={photoUrl}
+          alt="Uploaded shoe preview"
+          className="h-36 w-full rounded-lg object-cover"
+        />
+      )}
+      <input
+        value={shoeBrand}
+        onChange={(e) => setShoeBrand(e.target.value)}
+        placeholder="Brand (e.g. Nike)"
+        className="w-full rounded bg-zinc-800 px-3 py-2"
+      />
+      <input
+        required
+        value={shoeName}
+        onChange={(e) => setShoeName(e.target.value)}
+        placeholder="Shoe name"
+        className="w-full rounded bg-zinc-800 px-3 py-2"
+      />
+      <input
+        required
+        type="number"
+        value={shoePrice}
+        onChange={(e) => setShoePrice(e.target.value)}
+        placeholder="Price"
+        className="w-full rounded bg-zinc-800 px-3 py-2"
+      />
+      <input
+        value={shoeSizes}
+        onChange={(e) => setShoeSizes(e.target.value)}
+        placeholder="Sizes (UK 7, UK 8, UK 9, UK 10)"
+        className="w-full rounded bg-zinc-800 px-3 py-2"
+      />
+      <div className="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          onClick={() => setShowUploadModal(false)}
+          className="rounded bg-zinc-700 px-4 py-2"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          className="rounded bg-white px-4 py-2 text-black font-medium"
+        >
+          Add Shoe
+        </button>
+      </div>
+    </form>
+  </div>
+)}
 </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredShoes.map((shoe) => (
