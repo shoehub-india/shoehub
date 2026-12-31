@@ -18,7 +18,28 @@ type CartItem = Shoe & {
   quantity: number;
   size: number;
  };
+type OrderItem = {
+  id: number;
+  name: string;
+  price: number;
+  quantity: number;
+  size?: string | number;
+};
 
+type OrderRecord = {
+  orderId: string;
+  createdAt: string;
+  customer: {
+    name: string;
+    phone: string;
+    address: string;
+    city: string;
+    pincode: string;
+    payment: string;
+  };
+  items: OrderItem[];
+  total: number;
+};
 const SHOES: Shoe[] = [
   {
     id: 1,
@@ -76,7 +97,8 @@ const [shoePrice, setShoePrice] = useState("");
 const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers">("Running");
 
 const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
-
+const [orders, setOrders] = useState<OrderRecord[]>([]);
+const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
 const handleAddUploadedShoe = (e: React.FormEvent) => {
   e.preventDefault();
   if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
@@ -191,6 +213,7 @@ const [customer, setCustomer] = useState({
     setCheckoutMessage("Please fill all required details.");
     return;
   }
+  
 setCheckoutMessage(
     "Order placed for " +
       customer.name +
@@ -424,7 +447,38 @@ setCheckoutMessage(
                   {checkoutMessage}
                 </div>
               )}
-
+              {lastOrder && (
+        <div className="rounded-xl border border-neutral-700 bg-neutral-900 p-4 text-sm text-neutral-100 space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-semibold">Order #{lastOrder.orderId}</span>
+            <span className="text-xs text-neutral-400">{lastOrder.createdAt}</span>
+          </div>
+          <p>
+            <span className="text-neutral-400">Customer:</span> {lastOrder.customer.name} ({lastOrder.customer.phone})
+          </p>
+          <p>
+            <span className="text-neutral-400">Address:</span> {lastOrder.customer.address}, {lastOrder.customer.city} - {lastOrder.customer.pincode}
+          </p>
+          <p>
+            <span className="text-neutral-400">Payment:</span> {lastOrder.customer.payment}
+          </p>
+          <div className="border-t border-neutral-800 pt-2 space-y-1">
+            {lastOrder.items.map((item: OrderItem, idx: number) => (
+              <div key={String(item.id) + "-" + String(idx)} className="flex justify-between">
+                <span>
+                  {item.name}
+                  {item.size ? " (" + String(item.size) + ")" : ""} x {item.quantity}
+                </span>
+                <span>Rs. {(item.price * item.quantity).toLocaleString("en-IN")}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between font-semibold pt-1">
+            <span>Total</span>
+            <span>Rs. {lastOrder.total.toLocaleString("en-IN")}</span>
+          </div>
+        </div>
+      )}
               {cart.length === 0 ? (
                 <p className="py-10 text-center text-sm text-neutral-400">
                   Cart khali hai. Kisi shoe par Add dabao.
