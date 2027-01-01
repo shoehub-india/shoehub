@@ -222,8 +222,24 @@ setCheckoutMessage(
       " (" +
       customer.payment +
       ")."
-  );
-  setCart([]);
+);
+ const newOrder: OrderRecord = {
+  orderId: "SH-" + Date.now().toString().slice(-6),
+  createdAt: new Date().toLocaleString("en-IN"),
+  customer: { ...customer },
+  items: cart.map((item) => ({
+    id: item.id,
+    name: item.name,
+    price: item.price,
+    quantity: item.quantity,
+    size: item.size,
+  })),
+  total: totalAmount,
+};
+
+setOrders((prev) => [newOrder, ...prev]);
+setLastOrder(newOrder);
+setCart([]);
   setShowCheckoutForm(false);
   setCustomer({ name: "", phone: "", address: "", city: "", pincode: "", payment: "COD" });
 };
