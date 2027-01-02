@@ -99,7 +99,7 @@ const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers
 const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
 const [orders, setOrders] = useState<OrderRecord[]>([]);
 const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
-
+const [editingShoeId, setEditingShoeId] = useState<number | null>(null)
 useEffect(() => {
   try {
     const saved = localStorage.getItem("shoehub_uploaded_shoes");
@@ -116,6 +116,23 @@ useEffect(() => {
 }, [uploadedShoes]);
 
 const handleAddUploadedShoe = (e: React.FormEvent) => {
+  const handleDeleteUploadedShoe = (id: number) => {
+  setUploadedShoes((prev) => prev.filter((shoe) => shoe.id !== id));
+  if (editingShoeId === id) {
+    setEditingShoeId(null);
+    setShoeName("");
+    setShoePrice("");
+    setPhotoUrl("");
+  }
+};
+
+const handleEditUploadedShoe = (shoe: Shoe) => {
+  setEditingShoeId(shoe.id);
+  setShoeName(shoe.name);
+  setShoePrice(String(shoe.price));
+  setShoeCategory(shoe.category);
+  setPhotoUrl(shoe.image);
+};
   e.preventDefault();
   if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
 
@@ -134,6 +151,23 @@ const handleAddUploadedShoe = (e: React.FormEvent) => {
   setShoeName("");
   setShoePrice("");
   setPhotoUrl("");
+};
+const handleDeleteUploadedShoe = (id: number) => {
+  setUploadedShoes((prev) => prev.filter((shoe) => shoe.id !== id));
+  if (editingShoeId === id) {
+    setEditingShoeId(null);
+    setShoeName("");
+    setShoePrice("");
+    setPhotoUrl("");
+  }
+};
+
+const handleEditUploadedShoe = (shoe: Shoe) => {
+  setEditingShoeId(shoe.id);
+  setShoeName(shoe.name);
+  setShoePrice(String(shoe.price));
+  setShoeCategory(shoe.category);
+  setPhotoUrl(shoe.image);
 };
 const handlePhonePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
   const file = e.target.files?.[0];
@@ -401,13 +435,32 @@ setCart([]);
               <div>
                 <div
   onClick={() => setSelectedProduct(shoe)}
-  className="aspect-[4/3] w-full cursor-pointer overflow-hidden bg-neutral-800"
->
-  <img
-    src={shoe.image}
-    alt={shoe.name}
-    className="h-full w-full object-cover transition duration-300 hover:scale-105"
-  />
+  className="relative aspect-[4/3] w-full cursor-pointer overflow-hidden bg-neutral-800"
+>        
+  <img src={shoe.image} alt={shoe.name} className="w-full h-48 object-cover rounded-xl" />
+
+  <div className="absolute top-2 right-2 flex gap-2">
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleEditUploadedShoe(shoe);
+      }}
+      className="bg-white/90 text-black text-xs font-semibold px-2.5 py-1 rounded-lg shadow hover:bg-white"
+    >
+      Edit
+    </button>
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleDeleteUploadedShoe(shoe.id);
+      }}
+      className="bg-red-600/90 text-white text-xs font-semibold px-2.5 py-1 rounded-lg shadow hover:bg-red-700"
+    >
+      Delete
+    </button>
+  </div>
 </div>
                 <div className="p-5 pb-0">
                   <span className="inline-block rounded bg-neutral-800 px-2.5 py-0.5 text-xs text-neutral-300">
