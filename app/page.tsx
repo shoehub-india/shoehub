@@ -100,6 +100,8 @@ const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
 const [orders, setOrders] = useState<OrderRecord[]>([]);
 const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
 const [editingShoeId, setEditingShoeId] = useState<number | null>(null)
+const [searchQuery, setSearchQuery] = useState("");
+const [sortBy, setSortBy] = useState("newest");
 useEffect(() => {
   try {
     const saved = localStorage.getItem("shoehub_uploaded_shoes");
@@ -210,13 +212,20 @@ const [customer, setCustomer] = useState({
   const categories = ["All", "Running", "Sneakers", "Casual"];
 
  const allShoes = [...uploadedShoes, ...SHOES];
-  const filteredShoes = allShoes.filter((shoe) => {
-    const matchesCategory =
-      selectedCategory === "All" || shoe.category === selectedCategory;
+
+const filteredShoes = allShoes
+  .filter((shoe) => {
     const matchesSearch = shoe.name
       .toLowerCase()
-      .includes(search.trim().toLowerCase());
-    return matchesCategory && matchesSearch;
+      .includes(searchQuery.toLowerCase());
+    const matchesCategory =
+      selectedCategory === "All" || shoe.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  })
+  .sort((a, b) => {
+    if (sortBy === "price-low") return a.price - b.price;
+    if (sortBy === "price-high") return b.price - a.price;
+    return b.id - a.id; // newest first
   });
  const addToCart = (shoe: Shoe) => {
     const size = selectedSizes[shoe.id] ?? 8;
@@ -425,6 +434,42 @@ setCart([]);
     </form>
   </div>
 )}
+</div>
+<div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  {/* Search Box */}
+  <input
+    type="text"
+    placeholder="Search shoes by name..."
+    value={searchQuery}
+    onChange={(e) => setSearchQuery(e.target.value)}
+    className="w-full rounded-xl border border-neutral-800 bg-neutral-900 px-4 py-2.5 text-sm text-white placeholder-neutral-400 outline-none focus:border-white sm:max-w-xs"
+  />
+
+  <div className="flex gap-3">
+    {/* Category Filter */}
+    <select
+      value={selectedCategory}
+      onChange={(e) => setSelectedCategory(e.target.value)}
+      className="rounded-xl border border-neutral-800 bg-neutral-900 px-3 py-2.5 text-sm text-white outline-none focus:border-white"
+    >
+      <option value="All">All Categories</option>
+      <option value="Running">Running</option>
+      <option value="Sneakers">Sneakers</option>
+      <option value="Casual">Casual</option>
+      <option value="Sports">Sports</option>
+    </select>
+
+    {/* Sort Dropdown */}
+    <select
+      value={sortBy}
+      onChange={(e) => setSortBy(e.target.value)}
+      className="rounded-xl border border-neutral-800 bg-neutral-900 px-3 py-2.5 text-sm text-white outline-none focus:border-white"
+    >
+      <option value="newest">Newest</option>
+      <option value="price-low">Price: Low to High</option>
+      <option value="price-high">Price: High to Low</option>
+    </select>
+  </div>
 </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {filteredShoes.map((shoe) => (
