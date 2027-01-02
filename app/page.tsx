@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Shoe = {
   id: number;
@@ -99,6 +99,22 @@ const [shoeCategory, setShoeCategory] = useState<"Casual" | "Running" |"Sneakers
 const [uploadedShoes, setUploadedShoes] = useState<Shoe[]>([]);
 const [orders, setOrders] = useState<OrderRecord[]>([]);
 const [lastOrder, setLastOrder] = useState<OrderRecord | null>(null);
+
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem("shoehub_uploaded_shoes");
+    if (saved) {
+      setUploadedShoes(JSON.parse(saved));
+    }
+  } catch {}
+}, []);
+
+useEffect(() => {
+  try {
+    localStorage.setItem("shoehub_uploaded_shoes", JSON.stringify(uploadedShoes));
+  } catch {}
+}, [uploadedShoes]);
+
 const handleAddUploadedShoe = (e: React.FormEvent) => {
   e.preventDefault();
   if (!shoeName.trim() || !shoePrice.trim() || !photoUrl) return;
